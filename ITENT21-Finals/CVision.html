@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<title>CVision</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter Tight',sans-serif;max-width:700px;margin:0 auto;padding:28px 20px 60px;color:#111;background:#f5f5f7}
+h1{font-family:'Instrument Serif',serif;font-size:2rem;font-weight:400;margin-bottom:4px}
+p.sub{font-size:13px;color:#888;margin-bottom:24px}
+label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#999;margin-bottom:3px}
+input,textarea{width:100%;border:1px solid #ddd;border-radius:8px;padding:8px 11px;font-size:13.5px;margin-bottom:10px;background:#fff;outline:none;transition:border .15s;font-family:inherit}
+input:focus,textarea:focus{border-color:#0071e3;box-shadow:0 0 0 3px rgba(0,113,227,.1)}
+textarea{min-height:68px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#bbb;border-top:1px solid #e5e5e7;padding-top:14px;margin:14px 0 10px}
+.subsec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#ccc;margin-bottom:8px}
+.entry+.entry{border-top:1px dashed #eee;padding-top:10px;margin-top:2px}
+.rm{float:right;font-size:11px;color:#ccc;background:none;border:none;cursor:pointer;margin-top:-2px;font-family:inherit}
+.rm:hover{color:#ff3b30}
+button{padding:10px 24px;background:#0071e3;color:#fff;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+button:hover{background:#0077ed}
+.add{background:#fff;color:#0071e3;border:1.5px dashed #0071e3;padding:7px 16px;font-size:12px;margin-top:2px}
+.add:hover{background:rgba(0,113,227,.06)}
+.ghost{background:#fff;color:#111;border:1.5px solid #ddd}
+.ghost:hover{border-color:#111;background:#fafafa}
+.btn-row{display:flex;gap:10px;margin-top:28px}
+.btn-row button{flex:1;padding:12px;font-size:14px;border-radius:10px}
+#out{display:none;background:#fff;border:1px solid #e5e5e7;border-radius:12px;padding:48px 52px;margin-top:28px}
+#out .cv-name{font-family:'Instrument Serif',serif;font-size:2.4rem;line-height:1;margin-bottom:3px}
+#out .cv-sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#888;margin-bottom:6px}
+#out .cv-contact{font-size:12px;color:#999;margin-bottom:0}
+#out .cv-sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#aaa;margin:18px 0 8px;border-bottom:1px solid #eee;padding-bottom:4px}
+#out .cv-item{margin-bottom:10px}
+#out .cv-top{display:flex;justify-content:space-between;align-items:baseline}
+#out .cv-title{font-weight:700;font-size:13.5px}
+#out .cv-date{font-size:11.5px;color:#aaa}
+#out .cv-body{font-size:12.5px;color:#444;line-height:1.65;margin-top:3px}
+#out .cv-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+#out .cv-tag{background:#111;color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px}
+.cv-header{border-bottom:2px solid #111;padding-bottom:14px;margin-bottom:2px}
+.photo-box{border:1.5px dashed #bbb;width:72px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;margin-left:16px;margin-top:4px;margin-bottom:16px}
+.photo-box span{font-size:8px;color:#bbb;text-align:center;line-height:1.4}
+.out-actions{margin-top:28px;padding-top:20px;border-top:1px solid #eee;display:flex;gap:10px}
+.out-actions button{flex:1;padding:11px;font-size:13px;border-radius:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}.btn-row{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div id="form-wrap">
+  <h1>CVision: Build your Resume</h1>
+  <p class="sub">All required fields are marked with an asterisk (*)</p>
+
+  <div class="sec">Personal Information</div>
+  <div class="row">
+    <div><label>Full Name*</label><input id="name" placeholder="e.g. Juan dela Cruz"></div>
+    <div><label>Year & Course / Major*</label><input id="year" placeholder="e.g. 4th Year, BS Information Technology"></div>
+  </div>
+  <div class="row">
+    <div><label>Email*</label><input id="email" placeholder="e.g. juan@email.com"></div>
+    <div><label>Phone*</label><input id="phone" placeholder="e.g. +63 912 345 6789"></div>
+  </div>
+  <div class="row">
+    <div><label>Location*</label><input id="loc" placeholder="e.g. Parañaque City, Philippines"></div>
+    <div><label>LinkedIn</label><input id="linkedin" placeholder="e.g. linkedin.com/in/juan"></div>
+  </div>
+  <label>Portfolio</label><input id="portfolio" placeholder="e.g. juandelacruz.com">
+
+  <div class="sec">Education & Experience</div>
+  <div class="subsec">Education</div>
+  <div id="edu">
+    <div class="entry">
+      <div class="row">
+        <div><label>School*</label><input class="esc" placeholder="e.g. Ateneo de Manila University"></div>
+        <div><label>Degree*</label><input class="edg" placeholder="e.g. BS Information Technology"></div>
+      </div>
+      <label>Graduation Year</label><input class="eyr" placeholder="e.g. Expected 2026">
+    </div>
+  </div>
+  <button class="add" onclick="add('edu',eduHTML)">+ Add Education</button>
+
+  <div class="subsec" style="margin-top:14px">Past Work Experience</div>
+  <div id="exp"></div>
+  <button class="add" onclick="add('exp',expHTML)">+ Add Experience</button>
+
+  <div class="sec">Skills*</div>
+  <div id="skl">
+    <div class="entry"><input class="sk" placeholder="e.g. Python, React, Figma, Filipino (Native), English (Fluent)"></div>
+  </div>
+  <button class="add" onclick="add('skl',sklHTML)">+ Add Skill</button>
+
+  <div class="sec">Merits <span style="text-transform:none;font-weight:400;letter-spacing:0;color:#ccc;font-size:11px;font-style:italic">(achievements, awards, certifications, honors, etc.)</span></div>
+  <div id="mrt"></div>
+  <button class="add" onclick="add('mrt',mrtHTML)">+ Add Merit</button>
+
+  <div class="btn-row">
+    <button onclick="gen()">⬇ Generate CV</button>
+    <button class="ghost" onclick="download()">↓ Download PDF</button>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<script>
+const v = id => document.getElementById(id).value.trim();
+const all = cls => [...document.querySelectorAll('.'+cls)].map(e => e.value.trim());
+
+const eduHTML = `<div class="entry"><button class="rm" onclick="this.parentNode.remove()">✕ remove</button><div class="row"><div><label>School</label><input class="esc" placeholder="e.g. Ateneo de Manila University"></div><div><label>Degree</label><input class="edg" placeholder="e.g. BS Information Technology"></div></div><label>Graduation Year</label><input class="eyr" placeholder="e.g. Expected 2026"></div>`;
+const expHTML = `<div class="entry"><button class="rm" onclick="this.parentNode.remove()">✕ remove</button><div class="row"><div><label>Role</label><input class="er" placeholder="e.g. Software Intern"></div><div><label>Company</label><input class="ec" placeholder="e.g. Accenture Philippines"></div></div><div class="row"><div><label>Start</label><input class="es" placeholder="e.g. Jun 2025"></div><div><label>End</label><input class="ee" placeholder="e.g. Aug 2025 or Present"></div></div><textarea class="eb" placeholder="e.g. Developed and tested REST APIs using Node.js"></textarea></div>`;
+const sklHTML = `<div class="entry"><button class="rm" onclick="this.parentNode.remove()">✕ remove</button><input class="sk" placeholder="e.g. Python, React, Figma, Filipino (Native), English (Fluent)"></div>`;
+const mrtHTML = `<div class="entry"><button class="rm" onclick="this.parentNode.remove()">✕ remove</button><label>Merit Name</label><input class="mn" placeholder="e.g. Dean's List Awardee"><label>Description</label><textarea class="md" placeholder="e.g. Recognized for academic excellence, issued by the Office of the Registrar"></textarea><label>Date</label><input class="mdt" placeholder="e.g. AY 2023–2024"></div>`;
+
+const add = (id, html) => document.getElementById(id).insertAdjacentHTML('beforeend', html);
+
+function buildHTML() {
+  const contacts = [v('email'),v('phone'),v('loc'),v('linkedin'),v('portfolio')].filter(Boolean);
+  let h = `<div class="cv-header" style="display:flex;justify-content:space-between;align-items:flex-start">`;
+  h += `<div><div class="cv-name">${v('name')}</div>`;
+  if (v('year')) h += `<div class="cv-sub">${v('year')}</div>`;
+  if (contacts.length) h += `<div class="cv-contact">${contacts.join(' · ')}</div>`;
+  h += `</div>`;
+  h += `<div class="photo-box"><span>Paste 2x2<br>photo here</span></div>`;
+  h += `</div>`;
+  const esc=all('esc'),edg=all('edg'),eyr=all('eyr');
+  if (esc.some(Boolean)) {
+    h += `<div class="cv-sec">Education</div>`;
+    esc.forEach((_,i) => { if(esc[i]||edg[i]) h+=`<div class="cv-item"><div class="cv-top"><span class="cv-title">${esc[i]}</span><span class="cv-date">${eyr[i]}</span></div><div class="cv-body">${edg[i]}</div></div>`; });
+  }
+  const er=all('er'),ec=all('ec'),es=all('es'),ee=all('ee'),eb=all('eb');
+  if (er.some(Boolean)) {
+    h += `<div class="cv-sec">Past Work Experience</div>`;
+    er.forEach((_,i) => { if(er[i]||ec[i]) h+=`<div class="cv-item"><div class="cv-top"><span class="cv-title">${er[i]}</span><span class="cv-date">${ec[i]}${es[i]?' · '+es[i]+(ee[i]?' – '+ee[i]:''):''}</span></div>${eb[i]?`<div class="cv-body">${eb[i]}</div>`:''}</div>`; });
+  }
+  const sk=all('sk').filter(Boolean);
+  if (sk.length) { h+=`<div class="cv-sec">Skills</div><div class="cv-tags">`; sk.forEach(s=>h+=`<span class="cv-tag">${s}</span>`); h+=`</div>`; }
+  const mn=all('mn'),md=all('md'),mdt=all('mdt');
+  if (mn.some(Boolean)) {
+    h += `<div class="cv-sec">Merits</div>`;
+    mn.forEach((_,i) => { if(mn[i]) h+=`<div class="cv-item"><div class="cv-top"><span class="cv-title">${mn[i]}</span><span class="cv-date">${mdt[i]}</span></div>${md[i]?`<div class="cv-body">${md[i]}</div>`:''}</div>`; });
+  }
+  return h;
+}
+
+function validate() {
+  if (!v('name'))  { alert('Please enter your Full Name.'); return false; }
+  if (!v('email')) { alert('Please enter your Email.'); return false; }
+  if (!v('phone')) { alert('Please enter your Phone number.'); return false; }
+  if (!v('loc'))   { alert('Please enter your Location.'); return false; }
+  if (!all('esc').some(Boolean)) { alert('Please add at least one Education entry.'); return false; }
+  return true;
+}
+
+function gen() {
+  if (!validate()) return;
+  const out = document.getElementById('out');
+  out.innerHTML = buildHTML() + `<div class="out-actions"><button onclick="download()">↓ Download PDF</button><button class="ghost" onclick="out.style.display='none';document.getElementById('form-wrap').style.display='block';window.scrollTo(0,0)">← Edit CV</button></div>`;
+  out.style.display = 'block';
+  document.getElementById('form-wrap').style.display = 'none';
+  window.scrollTo(0,0);
+}
+
+function download() {
+  if (!validate()) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const PW=210,ML=20,MR=20,MT=24,cw=PW-ML-MR;
+  let y=MT;
+  const nl=(add=6)=>{ y+=add; if(y>272){doc.addPage();y=MT;} };
+  const wrap=(text,maxW,size)=>{ doc.setFontSize(size); return doc.splitTextToSize(String(text||''),maxW); };
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(26); doc.setTextColor(17,17,17);
+  doc.text(v('name')||'', ML, y);
+  const px=PW-MR-26, py=MT-6, pw=26, ph=33;
+  doc.setDrawColor(180,180,180); doc.setLineWidth(0.3);
+  const dash=2, gap=2;
+  for(let x=px;x<px+pw;x+=dash+gap){doc.line(x,py,Math.min(x+dash,px+pw),py);doc.line(x,py+ph,Math.min(x+dash,px+pw),py+ph);}
+  for(let yy=py;yy<py+ph;yy+=dash+gap){doc.line(px,yy,px,Math.min(yy+dash,py+ph));doc.line(px+pw,yy,px+pw,Math.min(yy+dash,py+ph));}
+  doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.setTextColor(180,180,180);
+  doc.text('Paste 2x2',px+pw/2,py+ph/2-2,{align:'center'});
+  doc.text('photo here',px+pw/2,py+ph/2+2,{align:'center'});
+  nl(8);
+
+  if(v('year')){ doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(150,150,150); doc.text(v('year').toUpperCase(), ML, y); nl(5); }
+
+  const contacts=[v('email'),v('phone'),v('loc'),v('linkedin'),v('portfolio')].filter(Boolean);
+  if(contacts.length){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(170,170,170); const ls=wrap(contacts.join(' · '),cw,9); doc.text(ls,ML,y); nl(ls.length*4+2); }
+
+  doc.setDrawColor(17,17,17); doc.setLineWidth(0.5); doc.line(ML,y,PW-MR,y); nl(7);
+
+  const secHdr=(title)=>{ doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(170,170,170); doc.text(title.toUpperCase(),ML,y); nl(1); doc.setDrawColor(230,230,230); doc.setLineWidth(0.3); doc.line(ML,y,PW-MR,y); nl(5); };
+  const itm=(title,right,body)=>{ doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(17,17,17); doc.text(title,ML,y); if(right){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(170,170,170);doc.text(right,PW-MR,y,{align:'right'});} nl(5); if(body){doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(80,80,80);const ls=wrap(body,cw,10);doc.text(ls,ML,y);nl(ls.length*5+2);}else nl(2); };
+
+  const esc=all('esc'),edg=all('edg'),eyr=all('eyr');
+  if(esc.some(Boolean)){ secHdr('Education'); esc.forEach((_,i)=>{ if(esc[i]||edg[i]) itm(esc[i],eyr[i],edg[i]); }); }
+
+  const er=all('er'),ec=all('ec'),es=all('es'),ee=all('ee'),eb=all('eb');
+  if(er.some(Boolean)){ secHdr('Past Work Experience'); er.forEach((_,i)=>{ if(er[i]||ec[i]){ const right=[ec[i],(es[i]&&ee[i])?es[i]+' – '+ee[i]:es[i]].filter(Boolean).join(' · '); itm(er[i],right,eb[i]); } }); }
+
+  const sk=all('sk').filter(Boolean);
+  if(sk.length){ secHdr('Skills'); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(17,17,17); const ls=wrap(sk.join(', '),cw,10); doc.text(ls,ML,y); nl(ls.length*5+4); }
+
+  const mn=all('mn'),md=all('md'),mdt=all('mdt');
+  if(mn.some(Boolean)){ secHdr('Merits'); mn.forEach((_,i)=>{ if(mn[i]) itm(mn[i],mdt[i],md[i]); }); }
+
+  const filename=(v('name')||'CVision').replace(/[^a-zA-Z0-9]/g,'_')+'_CV.pdf';
+  doc.save(filename);
+}
+</script>
+</body>
+</html>
